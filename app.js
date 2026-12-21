@@ -20,7 +20,8 @@ const cardArt = {
   purple: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2=".8" y2="1"><stop stop-color="#55218e"/><stop offset="1" stop-color="#f09aff"/></linearGradient></defs><rect width="360" height="490" fill="url(#g)"/><circle cx="182" cy="210" r="135" fill="none" stroke="#f8d779" stroke-width="3"/><path d="m0 315 110-220 70 125 72-145 108 240v175H0" fill="#27113f"/><path d="M120 215q-8-93 64-97 70 5 57 97l40 86-98 50-102-50z" fill="#ac62d1" stroke="#ffe7ff" stroke-width="5"/><path d="m134 171 47-71 47 71-47 42z" fill="#ffd9fa"/><path d="M157 251q27 21 54 0" fill="none" stroke="#fff" stroke-width="6"/><path d="M30 75h72M66 39v72M274 91h55M301 64v55" stroke="#ffe186" stroke-width="5"/></svg>',
   orange: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#9d280b"/><stop offset="1" stop-color="#ffb236"/></linearGradient></defs><rect width="360" height="490" fill="url(#g)"/><path d="m0 355 93-135 66 56 83-172 118 183v203H0" fill="#301316"/><circle cx="180" cy="190" r="102" fill="#ffd076" opacity=".9"/><path d="M117 208q-10-92 63-95 70 5 62 95l29 91-91 50-92-50z" fill="#b44824" stroke="#fff0c4" stroke-width="5"/><path d="m132 164 48-70 48 70-48 44z" fill="#fff0c4"/><path d="M154 251q27 22 54 0" fill="none" stroke="#fff" stroke-width="6"/><path d="m51 66 16 34 37 5-27 26 7 38-33-18-34 18 7-38-27-26 37-5z" fill="#fff0c4"/><path d="M274 325h65M306 293v64" stroke="#ffda78" stroke-width="6"/></svg>'
 };
-const artUri = (color) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardArt[color]);
+const embers = '<path d="M30 490q10-75 45-118-5 50 20 65-2-50 40-94-8 66 22 90 18-45 48-68-9 55 12 72 26-58 57-82-9 65 17 81 12-55 40-76-4 62 29 79 24-43 50-58-14 47 25 72 19-46 47-64-4 68 28 101z" fill="#ff631e" opacity=".86"/><path d="M45 490q31-83 64-109-4 45 27 63 20-52 47-68 2 61 28 74 29-68 61-82-12 69 41 87 20-39 49-52-3 49 27 87z" fill="#ffd44f"/><g fill="#fff3a0"><circle cx="52" cy="315" r="5"/><circle cx="302" cy="278" r="4"/><circle cx="80" cy="365" r="3"/><circle cx="270" cy="344" r="6"/></g>';
+const artUri = (color) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardArt[color].replace('</svg>', embers + '</svg>'));
 const packs = colors.map((color, index) => {
   const button = document.createElement("button");
   button.innerHTML =
@@ -31,6 +32,7 @@ const packs = colors.map((color, index) => {
     '.webp"><span class="pack-fallback" aria-hidden="true"><img alt="" src="' + artUri(color) + '"><b>DEMO PACK</b></span>';
   const wrapper = button.querySelector("img");
   wrapper.onerror = () => { wrapper.hidden = true; button.querySelector(".pack-fallback").classList.add("visible"); };
+  wrapper.onload = () => { if (!wrapper.naturalWidth) wrapper.onerror(); };
   $("#packs").append(button);
   $("#dots").append(document.createElement("div"));
   button.onclick = () => (index === current ? openPack() : choose(index));
