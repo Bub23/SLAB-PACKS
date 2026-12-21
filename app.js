@@ -10,6 +10,9 @@ let tearing = false;
 let tearPoints = [];
 let lockedPull = null;
 let revealTimer = null;
+let soundOn = false;
+let audioContext = null;
+let canceledPointer = false;
 const stack = [];
 const entrances = ["spiral", "tumble", "swoop", "meteor"];
 const packs = colors.map((color, index) => {
@@ -52,6 +55,7 @@ function openPack() {
   $("#slab-wheel").classList.add("spinning");
   revealTimer = setTimeout(showPull, 2600);
   $("#open").disabled = true;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) showPull();
 }
 function showPull(){clearTimeout(revealTimer);revealed=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="slab-card">'+lockedPull.color.toUpperCase()+'<br>DEMO PULL<br><small>SLAB PACKS · SAMPLE</small></div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;}
 $("#skip-reveal").onclick=showPull;
@@ -76,10 +80,15 @@ function point(event) {
   const bounds = $("main").getBoundingClientRect();
   return [event.clientX - bounds.left, event.clientY - bounds.top];
 }
-function endTear() {
+function endTear(event) {
   if (!tearing) return;
   tearing = false;
   $("main").classList.remove("tearing");
+  if (event && (event.type === "pointercancel" || event.type === "lostpointercapture")) {
+    $("#tear-path").setAttribute("points", "");
+    $("#tear-glow").setAttribute("points", "");
+    return;
+  }
   const distance = Math.hypot(tearPoints.at(-1)[0] - tearPoints[0][0], tearPoints.at(-1)[1] - tearPoints[0][1]);
   if (tearPoints.length > 3 && distance > 28) {
     $("main").classList.add("torn");
@@ -101,18 +110,41 @@ $("main").addEventListener("pointerdown", beginTear);
 $("main").addEventListener("pointermove", moveTear);
 $("main").addEventListener("pointerup", endTear);
 $("main").addEventListener("pointercancel", endTear);
+$("main").addEventListener("lostpointercapture", endTear);
 $("#prev").onclick = () => choose(current - 1);
 $("#next").onclick = () => choose(current + 1);
 $("#open").onclick = openPack;
+$("#sound").onclick = () => {
+  soundOn = !soundOn;
+  $("#sound").textContent = soundOn ? "Sound on" : "Sound off";
+  $("#sound").setAttribute("aria-pressed", String(soundOn));
+  if (soundOn) playTone(420, .06);
+};
+function playTone(frequency, duration) {
+  if (!soundOn) return;
+  audioContext ||= new AudioContext();
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(.035, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+  oscillator.connect(gain).connect(audioContext.destination);
+  oscillator.start(); oscillator.stop(audioContext.currentTime + duration);
+}
+$("#open").addEventListener("click", () => playTone(220, .12));
+$("#slab-result").addEventListener("click", () => playTone(620, .16));
 document.addEventListener("keydown", (event) => {
   if ($("dialog").open) return;
   if (event.key === "ArrowLeft") choose(current - 1);
   if (event.key === "ArrowRight") choose(current + 1);
+  if (event.key === "Escape" && !$("#reveal-panel").hidden && !revealed) showPull();
 });
 let start;
 $("section").ontouchstart = (e) => (start = e.touches[0].clientX);
 $("section").ontouchend = (e) => {
+  if (start === undefined) return;
   const delta = start - e.changedTouches[0].clientX;
+  start = undefined;
   if (Math.abs(delta) > 45) choose(current + Math.sign(delta));
 };
 choose(0);
