@@ -15,6 +15,12 @@ let audioContext = null;
 let canceledPointer = false;
 const stack = [];
 const entrances = ["spiral", "tumble", "swoop", "meteor"];
+const cardArt = {
+  blue: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#073c83"/><stop offset="1" stop-color="#12d8f0"/></linearGradient><radialGradient id="r"><stop stop-color="#7cf7ff"/><stop offset="1" stop-color="#3465dc"/></radialGradient></defs><rect width="360" height="490" fill="url(#g)"/><path d="M0 350 125 95l65 135 67-110 103 230v140H0" fill="#071a48"/><circle cx="180" cy="198" r="83" fill="url(#r)" stroke="#fff" stroke-width="5"/><path d="M114 202q66-101 132 0l-15 82h-102z" fill="#14214e" stroke="#d5fbff" stroke-width="5"/><path d="m145 170 35-53 35 53-35 32z" fill="#d9fbff"/><path d="M150 246q30 25 60 0" fill="none" stroke="#fff" stroke-width="7"/><path d="m45 62 18 40 44 6-34 28 10 44-38-24-38 24 10-44-34-28 44-6z" fill="#d9faff" opacity=".8"/></svg>',
+  purple: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2=".8" y2="1"><stop stop-color="#55218e"/><stop offset="1" stop-color="#f09aff"/></linearGradient></defs><rect width="360" height="490" fill="url(#g)"/><circle cx="182" cy="210" r="135" fill="none" stroke="#f8d779" stroke-width="3"/><path d="m0 315 110-220 70 125 72-145 108 240v175H0" fill="#27113f"/><path d="M120 215q-8-93 64-97 70 5 57 97l40 86-98 50-102-50z" fill="#ac62d1" stroke="#ffe7ff" stroke-width="5"/><path d="m134 171 47-71 47 71-47 42z" fill="#ffd9fa"/><path d="M157 251q27 21 54 0" fill="none" stroke="#fff" stroke-width="6"/><path d="M30 75h72M66 39v72M274 91h55M301 64v55" stroke="#ffe186" stroke-width="5"/></svg>',
+  orange: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#9d280b"/><stop offset="1" stop-color="#ffb236"/></linearGradient></defs><rect width="360" height="490" fill="url(#g)"/><path d="m0 355 93-135 66 56 83-172 118 183v203H0" fill="#301316"/><circle cx="180" cy="190" r="102" fill="#ffd076" opacity=".9"/><path d="M117 208q-10-92 63-95 70 5 62 95l29 91-91 50-92-50z" fill="#b44824" stroke="#fff0c4" stroke-width="5"/><path d="m132 164 48-70 48 70-48 44z" fill="#fff0c4"/><path d="M154 251q27 22 54 0" fill="none" stroke="#fff" stroke-width="6"/><path d="m51 66 16 34 37 5-27 26 7 38-33-18-34 18 7-38-27-26 37-5z" fill="#fff0c4"/><path d="M274 325h65M306 293v64" stroke="#ffda78" stroke-width="6"/></svg>'
+};
+const artUri = (color) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardArt[color]);
 const packs = colors.map((color, index) => {
   const button = document.createElement("button");
   button.innerHTML =
@@ -22,7 +28,9 @@ const packs = colors.map((color, index) => {
     color +
     ' demo pack" src="assets/' +
     color +
-    '.webp">';
+    '.webp"><span class="pack-fallback" aria-hidden="true"><img alt="" src="' + artUri(color) + '"><b>DEMO PACK</b></span>';
+  const wrapper = button.querySelector("img");
+  wrapper.onerror = () => { wrapper.hidden = true; button.querySelector(".pack-fallback").classList.add("visible"); };
   $("#packs").append(button);
   $("#dots").append(document.createElement("div"));
   button.onclick = () => (index === current ? openPack() : choose(index));
@@ -57,7 +65,7 @@ function openPack() {
   $("#open").disabled = true;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) showPull();
 }
-function showPull(){clearTimeout(revealTimer);revealed=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="slab-card">'+lockedPull.color.toUpperCase()+'<br>DEMO PULL<br><small>SLAB PACKS · SAMPLE</small></div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;}
+function showPull(){clearTimeout(revealTimer);revealed=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="grade-label">SLAB PACKS · DEMO SAMPLE<br><strong>GRADE 10</strong></div><img class="sample-card-art" alt="Original '+lockedPull.color+' demo collectible card art" src="'+artUri(lockedPull.color)+'"><div class="slab-card-title">'+lockedPull.color.toUpperCase()+' SERIES · SAMPLE PULL</div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;}
 $("#skip-reveal").onclick=showPull;
 $("#stack-add").onclick=()=>{if(stack.length>=5)return $("#demo-status").textContent='Slab Stack demo is full (5/5)';stack.push(lockedPull);$(".slots").textContent=Array.from({length:5},(_,i)=>i<stack.length?'▣':'□').join(' ');$("#demo-status").textContent='Added to Slab Stack demo ('+stack.length+'/5)';};
 $("#vault-add").onclick=()=>$("#demo-status").textContent='Saved to demo vault for this session';
