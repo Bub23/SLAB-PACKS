@@ -1,34 +1,47 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slab Packs | Pack opening demo</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header>
-<div class="brand"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M2 28 10 6H31L29 11H14L8 28ZM10 34 18 13H40L32 34Z" fill="currentColor"/><path d="M30 15 20 24H25L21 32 33 21H27Z" fill="#080910"/></svg>SLAB<span>PACKS</span></div>
-<button id="help"><b>?</b> How it works</button>
-</header>
-<main>
-<div class="label">Pack opening demo</div>
-<h1>Choose your <span>pack</span></h1>
-<section aria-label="Demo wrappers">
-<button id="prev" aria-label="Previous pack">‹</button>
-<div id="packs"></div>
-<button id="next" aria-label="Next pack">›</button>
-</section>
-<div id="dots" aria-hidden="true"></div>
-<button id="open">Open pack <i>↗</i></button>
-<output></output>
-</main>
-<dialog>
-<h2>How it works</h2>
-<p>Pick a wrapper with the arrows or swipe. Open the pack to reveal a matching piece of Slab Packs artwork.</p>
-<p>This demo uses sample art. No purchase or physical cards are involved.</p>
-<form method="dialog"><button>Got it</button></form>
-</dialog>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slab Packs | Pack opening demo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 44 40" aria-hidden="true">
+          <path
+            d="M2 28 10 6H31L29 11H14L8 28ZM10 34 18 13H40L32 34Z"
+            fill="currentColor"
+          />
+          <path d="M30 15 20 24H25L21 32 33 21H27Z" fill="#080910" /></svg
+        >SLAB<span>PACKS</span>
+      </div>
+      <button id="help"><b>?</b> How it works</button>
+    </header>
+    <main>
+      <div class="label">Pack opening demo</div>
+      <h1>Choose your <span>pack</span></h1>
+      <section aria-label="Demo wrappers">
+        <button id="prev" aria-label="Previous pack">‹</button>
+        <div id="packs"></div>
+        <button id="next" aria-label="Next pack">›</button>
+      </section>
+      <div id="dots" aria-hidden="true"></div>
+      <button id="open">Open pack <i aria-hidden="true"></i></button>
+      <output></output>
+    </main>
+    <dialog>
+      <h2>How it works</h2>
+      <p>
+        Pick a wrapper with the arrows or swipe. Open the pack to reveal a
+        matching piece of Slab Packs artwork.
+      </p>
+      <p>
+        This demo uses sample art. No purchase or physical cards are involved.
+      </p>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
 </html>
