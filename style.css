@@ -353,3 +353,15 @@ output {
 @keyframes swoop-in{from{transform:translateX(75vw) rotateY(70deg) rotateZ(30deg) scale(.7)}to{transform:translate(0) rotate(0) scale(1)}}
 @keyframes meteor-in{from{transform:translate(35vw,-80vh) rotate(200deg) scale(.3)}to{transform:translate(0) rotate(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.arrive #packs .active{animation:none}}
+#reveal-panel{position:relative;z-index:9;margin:20px auto;max-width:620px}
+#reveal-panel[hidden],#slab-wheel[hidden],#slab-result[hidden],#demo-actions[hidden]{display:none}
+#skip-reveal,#demo-actions button{margin:8px}
+#slab-wheel{height:130px;position:relative;perspective:700px;overflow:hidden}
+.wheel-card{position:absolute;left:calc(50% - 60px);top:12px;width:120px;height:100px;border:1px solid #c9a45a;border-radius:9px;background:linear-gradient(145deg,#302244,#111);display:grid;place-content:center;font:18px Anton;transform:rotateY(calc((var(--i) - 3)*24deg)) translateZ(100px)}
+.spinning{animation:wheel 2.6s cubic-bezier(.12,.72,.24,1) both}
+@keyframes wheel{to{transform:rotateY(720deg)}}
+.graded-slab{margin:auto;width:min(190px,55vw);aspect-ratio:2/3;padding:10px;border-radius:16px;background:linear-gradient(110deg,#fff9,#7775,#fff8);box-shadow:8px 12px 0 #8d8c9c,0 15px 40px #bd8aff66;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .1s}
+.slab-card{height:100%;display:grid;place-content:center;background:radial-gradient(circle at 70% 25%,#9b62c5,#171222 60%);border:2px solid #dfc16f;color:white;font:21px Anton;text-shadow:0 2px 6px #000;text-align:center}
+.slab-card small{font:10px Arial;margin-top:16px}
+#demo-actions{margin:15px auto}
+@media(prefers-reduced-motion:reduce){.spinning{animation:none}}

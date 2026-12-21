@@ -8,6 +8,9 @@ let revealed = false;
 let entrance = "";
 let tearing = false;
 let tearPoints = [];
+let lockedPull = null;
+let revealTimer = null;
+const stack = [];
 const entrances = ["spiral", "tumble", "swoop", "meteor"];
 const packs = colors.map((color, index) => {
   const button = document.createElement("button");
@@ -42,26 +45,20 @@ function choose(index) {
     "Demo " + (current + 1) + " of 3 · " + colors[current] + " foil";
 }
 function openPack() {
-  revealed = !revealed;
-  $("main").classList.toggle("reveal", revealed);
-  $("h1").innerHTML = revealed
-    ? "Your <span>reveal</span>"
-    : "Choose your <span>pack</span>";
-  $("#open").innerHTML = revealed
-    ? "Choose another"
-    : 'Open pack <i aria-hidden="true"></i>';
-  if (revealed) {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = "<div>" + $("svg").outerHTML + "SLAB PACKS</div>";
-    $("#packs").append(card);
-    $("output").textContent = "Demo artwork · " + colors[current];
-  } else {
-    $(".card").remove();
-    choose(current);
-  }
-  $("#open").focus({ preventScroll: true });
+  if (revealed || $("#reveal-panel").hidden === false) return;
+  lockedPull = { color: colors[current], serial: current + 1 };
+  $("#reveal-panel").hidden = false;
+  $("#slab-wheel").innerHTML = Array.from({length:7},(_,i)=>'<div class="wheel-card" style="--i:'+i+'">SLAB<br>PACKS</div>').join("");
+  $("#slab-wheel").classList.add("spinning");
+  revealTimer = setTimeout(showPull, 2600);
+  $("#open").disabled = true;
 }
+function showPull(){clearTimeout(revealTimer);revealed=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="slab-card">'+lockedPull.color.toUpperCase()+'<br>DEMO PULL<br><small>SLAB PACKS · SAMPLE</small></div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;}
+$("#skip-reveal").onclick=showPull;
+$("#stack-add").onclick=()=>{if(stack.length>=5)return $("#demo-status").textContent='Slab Stack demo is full (5/5)';stack.push(lockedPull);$(".slots").textContent=Array.from({length:5},(_,i)=>i<stack.length?'▣':'□').join(' ');$("#demo-status").textContent='Added to Slab Stack demo ('+stack.length+'/5)';};
+$("#vault-add").onclick=()=>$("#demo-status").textContent='Saved to demo vault for this session';
+$("#replay").onclick=()=>{clearTimeout(revealTimer);$("#reveal-panel").hidden=true;$("#slab-result").hidden=true;$("#demo-actions").hidden=true;$("#open").disabled=false;revealed=false;lockedPull=null;$("main").classList.remove('torn');$("#tear-overlay").classList.remove('complete');$("#tear-path").setAttribute('points','');choose(current);};
+$("#slab-result").addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-14+'deg');e.currentTarget.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*14+'deg');});
 function beginTear(event) {
   if (revealed || event.target.closest("button") || event.button !== 0) return;
   tearing = true;
@@ -88,6 +85,7 @@ function endTear() {
     $("main").classList.add("torn");
     $("output").textContent = "Pack opened · demo interaction";
     $("#tear-overlay").classList.add("complete");
+    openPack();
   } else {
     $("#tear-path").setAttribute("points", "");
     $("#tear-glow").setAttribute("points", "");

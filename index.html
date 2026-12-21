@@ -32,6 +32,17 @@
       <button id="sound" aria-pressed="false">Sound off</button>
       <aside><h2>SLAB STACK <small>DEMO PREVIEW · UP TO FIVE SLABS</small></h2><div class="slots">□ □ □ □ □</div></aside>
       <output></output>
+      <div id="reveal-panel" hidden>
+        <button id="skip-reveal">Skip reveal</button>
+        <div id="slab-wheel" aria-label="Demo card reveal"></div>
+        <div id="slab-result" hidden></div>
+        <nav id="demo-actions" hidden aria-label="Demo actions">
+          <button id="stack-add">Add to Slab Stack demo</button>
+          <button id="vault-add">Save to demo vault</button>
+          <button id="replay">Replay demo</button>
+        </nav>
+        <p id="demo-status" aria-live="polite">Demo pull preview</p>
+      </div>
     </main>
     <dialog>
       <h2>How it works</h2>
