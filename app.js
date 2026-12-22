@@ -68,7 +68,10 @@ const packs = colors.map((color, index) => {
   wrapper.onload = () => { if (!wrapper.naturalWidth) wrapper.onerror(); };
   $("#packs").append(button);
   $("#dots").append(document.createElement("div"));
-  button.onclick = () => (index === current ? openPack() : choose(index));
+  button.onclick = () => {
+    if (index !== current) choose(index);
+    openPack();
+  };
   return button;
 });
 function choose(index) {
