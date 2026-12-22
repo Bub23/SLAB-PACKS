@@ -9,7 +9,6 @@ let entrance = "";
 let tearing = false;
 let tearPoints = [];
 let lockedPull = null;
-let revealTimer = null;
 let soundOn = false;
 let audioContext = null;
 let canceledPointer = false;
@@ -97,24 +96,73 @@ function openPack() {
   if (revealed || $("#reveal-panel").hidden === false) return;
   lockedPull = { color: colors[current], serial: current + 1 };
   $("#reveal-panel").hidden = false;
-  $("#slab-wheel").innerHTML = Array.from({length:7},(_,i)=>'<div class="wheel-card" style="--i:'+i+'">SLAB<br>PACKS</div>').join("");
-  $("#slab-wheel").classList.add("spinning");
-  revealTimer = setTimeout(showPull, 2600);
-  $("#open").disabled = true;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) showPull();
+  $("#opening-stage").hidden = false;
+  $("#opening-stage").classList.remove("wrapper-sliced", "card-flipped");
+  $("#opening-wrapper").src = "assets/" + colors[current] + ".webp";
+  $("#opening-pack").style.setProperty("--opening-foil", 'url("assets/' + colors[current] + '.webp")');
+  $("#slab-wheel").hidden = true;
+  $("#slab-result").hidden = true;
+  $("#skip-reveal").hidden = true;
+  $("#flip-card").hidden = true;
+  $("#flip-card").disabled = true;
+  $("#quick-open").hidden = false;
+  $("#opening-instructions").textContent = "Drag across the wrapper to slice it open";
+  $("#open").textContent = "Slice pack";
+  $("#open").focus({ preventScroll: true });
+  $("#opening-stage").scrollIntoView({ block: "center" });
 }
-function showPull(){clearTimeout(revealTimer);revealed=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="grade-label">SLAB PACKS · DEMO SAMPLE<br><strong>GRADE 10</strong></div><img class="sample-card-art" alt="Original '+lockedPull.color+' demo collectible card art" src="'+artUri(lockedPull.color)+'"><div class="slab-card-title">'+lockedPull.color.toUpperCase()+' SERIES · SAMPLE PULL</div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;}
+function slicePack(angle = -48) {
+  if (!lockedPull || revealed || $("#opening-stage").hidden || $("#opening-stage").classList.contains("wrapper-sliced")) return;
+  const radians = angle * Math.PI / 180;
+  const tear = $("#opening-pack");
+  tear.style.setProperty("--tear-rotation", (angle - 90) + "deg");
+  tear.style.setProperty("--foil-left-x", (Math.sin(radians) * 26) + "px");
+  tear.style.setProperty("--foil-left-y", (-Math.cos(radians) * 26) + "px");
+  tear.style.setProperty("--foil-right-x", (-Math.sin(radians) * 26) + "px");
+  tear.style.setProperty("--foil-right-y", (Math.cos(radians) * 26) + "px");
+  $("#opening-stage").classList.add("wrapper-sliced");
+  $("#opening-instructions").textContent = "Card back is out · flip it when you’re ready";
+  $("#quick-open").hidden = true;
+  $("#flip-card").hidden = false;
+  $("#flip-card").disabled = true;
+  $("#skip-reveal").hidden = false;
+  $("#skip-reveal").textContent = "Skip card flip";
+  $("#open").disabled = true;
+  $("#demo-status").textContent = "Foil sliced · locked sample card back emerging";
+  $("#skip-reveal").focus({ preventScroll: true });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) finishCardEmerge();
+  playTone(150, .16);
+}
+$("#quick-open").onclick = slicePack;
+$("#flip-card").onclick = showPull;
+function activateOnTouch(button, action) {
+  button.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch" || event.button !== 0) return;
+    event.preventDefault();
+    action();
+  });
+}
+activateOnTouch($("#flip-card"), showPull);
+activateOnTouch($("#skip-reveal"), showPull);
+$("#opening-card-back").addEventListener("animationend", (event) => {
+  if (event.animationName === "card-eject") finishCardEmerge();
+});
+function finishCardEmerge() {
+  $("#flip-card").disabled = false;
+  if (document.activeElement === $("#skip-reveal")) $("#flip-card").focus({ preventScroll: true });
+}
+function showPull(){if(!lockedPull||revealed)return;revealed=true;$("#opening-stage").hidden=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#tear-path").setAttribute('points','');$("#tear-glow").setAttribute('points','');$("#tear-overlay").classList.remove('complete');$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="grade-label">SLAB PACKS · DEMO SAMPLE<br><strong>GRADE 10</strong></div><img class="sample-card-art" alt="Original '+lockedPull.color+' demo collectible card art" src="'+artUri(lockedPull.color)+'"><div class="slab-card-title">'+lockedPull.color.toUpperCase()+' SERIES · SAMPLE PULL</div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;}
 $("#skip-reveal").onclick=showPull;
 $("#stack-add").onclick=()=>{if(stack.length>=5)return $("#demo-status").textContent='Slab Stack demo is full (5/5)';stack.push(lockedPull);$(".slots").textContent=Array.from({length:5},(_,i)=>i<stack.length?'▣':'□').join(' ');$("#demo-status").textContent='Added to Slab Stack demo ('+stack.length+'/5)';};
 $("#vault-add").onclick=()=>$("#demo-status").textContent='Saved to demo vault for this session';
-$("#replay").onclick=()=>{clearTimeout(revealTimer);$("#reveal-panel").hidden=true;$("#slab-result").hidden=true;$("#demo-actions").hidden=true;$("#open").disabled=false;revealed=false;lockedPull=null;$("main").classList.remove('torn');$("#tear-overlay").classList.remove('complete');$("#tear-path").setAttribute('points','');choose(current);};
+$("#replay").onclick=()=>{$("#reveal-panel").hidden=true;$("#opening-stage").hidden=false;$("#opening-stage").classList.remove('wrapper-sliced','card-flipped');$("#quick-open").hidden=false;$("#flip-card").hidden=true;$("#flip-card").disabled=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=true;$("#demo-actions").hidden=true;$("#open").disabled=false;$("#open").textContent='Open pack';revealed=false;lockedPull=null;$("main").classList.remove('torn');$("#tear-overlay").classList.remove('complete');$("#tear-path").setAttribute('points','');$("#tear-glow").setAttribute('points','');choose(current);};
 $("#slab-result").addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-14+'deg');e.currentTarget.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*14+'deg');});
 function beginTear(event) {
-  if (revealed || event.target.closest("button") || event.button !== 0) return;
+  if (!lockedPull || $("#opening-stage").hidden || $("#opening-stage").classList.contains("wrapper-sliced") || revealed || !event.target.closest(".opening-pack") || event.button !== 0) return;
   tearing = true;
   tearPoints = [point(event)];
   $("main").classList.add("tearing");
-  $("main").setPointerCapture(event.pointerId);
+  $("#opening-stage").setPointerCapture(event.pointerId);
   drawTear();
 }
 function moveTear(event) {
@@ -140,7 +188,9 @@ function endTear(event) {
     $("main").classList.add("torn");
     $("output").textContent = "Pack opened · demo interaction";
     $("#tear-overlay").classList.add("complete");
-    openPack();
+    const [x1, y1] = tearPoints[0];
+    const [x2, y2] = tearPoints[tearPoints.length - 1];
+    slicePack(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);
   } else {
     $("#tear-path").setAttribute("points", "");
     $("#tear-glow").setAttribute("points", "");
@@ -152,14 +202,14 @@ function drawTear() {
   $("#tear-glow").setAttribute("points", points);
 }
 $("main").insertAdjacentHTML("beforeend", '<svg id="tear-overlay" aria-hidden="true"><polyline id="tear-path"/><polyline id="tear-glow"/></svg>');
-$("main").addEventListener("pointerdown", beginTear);
-$("main").addEventListener("pointermove", moveTear);
-$("main").addEventListener("pointerup", endTear);
-$("main").addEventListener("pointercancel", endTear);
-$("main").addEventListener("lostpointercapture", endTear);
+$("#opening-stage").addEventListener("pointerdown", beginTear);
+$("#opening-stage").addEventListener("pointermove", moveTear);
+$("#opening-stage").addEventListener("pointerup", endTear);
+$("#opening-stage").addEventListener("pointercancel", endTear);
+$("#opening-stage").addEventListener("lostpointercapture", endTear);
 $("#prev").onclick = () => choose(current - 1);
 $("#next").onclick = () => choose(current + 1);
-$("#open").onclick = openPack;
+$("#open").onclick = () => lockedPull ? slicePack() : openPack();
 $("#sound").onclick = () => {
   soundOn = !soundOn;
   $("#sound").textContent = soundOn ? "Sound on" : "Sound off";
@@ -183,7 +233,7 @@ document.addEventListener("keydown", (event) => {
   if ($("dialog").open) return;
   if (event.key === "ArrowLeft") choose(current - 1);
   if (event.key === "ArrowRight") choose(current + 1);
-  if (event.key === "Escape" && !$("#reveal-panel").hidden && !revealed) showPull();
+  if (event.key === "Escape" && !$("#reveal-panel").hidden && !revealed && $("#opening-stage").classList.contains("wrapper-sliced")) showPull();
 });
 let start;
 $("section").ontouchstart = (e) => (start = e.touches[0].clientX);
