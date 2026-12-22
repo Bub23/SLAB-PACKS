@@ -15,6 +15,33 @@ let audioContext = null;
 let canceledPointer = false;
 const stack = [];
 const entrances = ["spiral", "tumble", "swoop", "meteor"];
+const previews = {
+  labs: ["SLAB LABS", "Product preview", "A future space for pack battles and direct collector trades. These concepts are not active in this demo."],
+  grab: ["SLAB GRAB", "Giveaway concept preview", "A future destination for giveaway visibility. No live giveaway or entry is available here."],
+  vault: ["MY VAULT", "Session demo vault", "Save a revealed sample using the demo vault action. Nothing is an account asset and this preview resets when the page reloads."],
+};
+document.querySelectorAll(".destinations button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const view = button.dataset.view;
+    document.querySelectorAll(".destinations button").forEach((item) => item.removeAttribute("aria-current"));
+    button.setAttribute("aria-current", "page");
+    const preview = $("#preview-view");
+    const isPreview = ["labs", "grab", "vault", "stack"].includes(view);
+    $("main").hidden = isPreview;
+    preview.hidden = !isPreview;
+    if (!isPreview) { preview.replaceChildren(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (view === "stack") {
+      preview.innerHTML = '<p class="eyebrow">DEMO ONLY · SESSION STATE</p><h1>SLAB <span>STACK</span></h1><p>Five sample slots. Add a demo pull after opening a pack.</p><div class="stack-slots"></div><button class="back-packs">Back to Slab Packs</button>';
+      const slots = preview.querySelector(".stack-slots");
+      for (let i = 0; i < 5; i++) { const slot = document.createElement("article"); slot.className = "stack-slot"; slot.innerHTML = '<b>0'+(i+1)+'</b><span>'+(stack[i] ? stack[i].color.toUpperCase()+" · DEMO" : "EMPTY SLOT")+'</span>'; slots.append(slot); }
+    } else {
+      const [title, eyebrow, description] = previews[view];
+      preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>'+title+'</h1><p>'+description+'</p><button class="back-packs">Explore Slab Packs</button>';
+    }
+    preview.querySelector(".back-packs").onclick = () => document.querySelector('[data-view="packs"]').click();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
 const cardArt = {
   blue: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#073c83"/><stop offset="1" stop-color="#12d8f0"/></linearGradient><radialGradient id="r"><stop stop-color="#7cf7ff"/><stop offset="1" stop-color="#3465dc"/></radialGradient></defs><rect width="360" height="490" fill="url(#g)"/><path d="M0 350 125 95l65 135 67-110 103 230v140H0" fill="#071a48"/><circle cx="180" cy="198" r="83" fill="url(#r)" stroke="#fff" stroke-width="5"/><path d="M114 202q66-101 132 0l-15 82h-102z" fill="#14214e" stroke="#d5fbff" stroke-width="5"/><path d="m145 170 35-53 35 53-35 32z" fill="#d9fbff"/><path d="M150 246q30 25 60 0" fill="none" stroke="#fff" stroke-width="7"/><path d="m45 62 18 40 44 6-34 28 10 44-38-24-38 24 10-44-34-28 44-6z" fill="#d9faff" opacity=".8"/></svg>',
   purple: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490"><defs><linearGradient id="g" x2=".8" y2="1"><stop stop-color="#55218e"/><stop offset="1" stop-color="#f09aff"/></linearGradient></defs><rect width="360" height="490" fill="url(#g)"/><circle cx="182" cy="210" r="135" fill="none" stroke="#f8d779" stroke-width="3"/><path d="m0 315 110-220 70 125 72-145 108 240v175H0" fill="#27113f"/><path d="M120 215q-8-93 64-97 70 5 57 97l40 86-98 50-102-50z" fill="#ac62d1" stroke="#ffe7ff" stroke-width="5"/><path d="m134 171 47-71 47 71-47 42z" fill="#ffd9fa"/><path d="M157 251q27 21 54 0" fill="none" stroke="#fff" stroke-width="6"/><path d="M30 75h72M66 39v72M274 91h55M301 64v55" stroke="#ffe186" stroke-width="5"/></svg>',
