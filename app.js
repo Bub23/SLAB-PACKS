@@ -1,6 +1,14 @@
 document.querySelector("#help").onclick = () =>
   document.querySelector("dialog").showModal();
 const $ = (selector) => document.querySelector(selector);
+const demoStore = window.SlabDemoStore;
+let demoStorage = null;
+try { demoStorage = window.localStorage; } catch (_) {}
+let demoState = demoStore.load(demoStorage);
+function persistDemoState() {
+  try { demoStore.save(demoState, demoStorage); return true; }
+  catch (_) { return false; }
+}
 const colors = ["blue", "purple", "orange"];
 const glows = ["#146aff", "#a139ff", "#ff5715"];
 let current = 0;
@@ -13,7 +21,6 @@ let selectedCard = null;
 let soundOn = false;
 let audioContext = null;
 let canceledPointer = false;
-const stack = [];
 const entrances = ["spiral", "tumble", "swoop", "meteor"];
 const previews = {
   home: ["HOME", "Slab Packs · interactive demo", "Rip. Collect. Explore. Choose a demo pack to open, then try the connected Slab Stack and product previews. All pulls and actions are simulated."],
@@ -31,20 +38,17 @@ document.querySelectorAll(".destinations button").forEach((button) => {
     $("main").hidden = isPreview;
     preview.hidden = !isPreview;
     if (!isPreview) { preview.replaceChildren(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    if (view === "stack") {
-      preview.innerHTML = '<p class="eyebrow">DEMO ONLY · SESSION STATE</p><h1>SLAB <span>STACK</span></h1><p>Five sample slots. Add a demo pull after opening a pack.</p><div class="stack-slots"></div><button class="back-packs">Back to Slab Packs</button>';
-      const slots = preview.querySelector(".stack-slots");
-      for (let i = 0; i < 5; i++) { const slot = document.createElement("article"); slot.className = "stack-slot"; slot.innerHTML = '<b>0'+(i+1)+'</b><span>'+(stack[i] ? stack[i].color.toUpperCase()+" · DEMO" : "EMPTY SLOT")+'</span>'; slots.append(slot); }
+    if (view === "home") {
+      renderDashboard(preview);
+    } else if (view === "stack") {
+      renderStack(preview);
+    } else if (view === "vault") {
+      renderVault(preview);
     } else {
       const [title, eyebrow, description] = previews[view];
-      if (view === "home") {
-        preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>THE NEXT <span>RIP</span></h1><p>'+description+'</p><div class="home-actions"><button class="back-packs">Open a demo pack <span>↗</span></button><button data-home-view="stack">View Slab Stack</button><button data-home-view="labs">Explore Slab Labs</button><button data-home-view="grab">See Slab Grab</button></div><p class="demo-disclosure">No purchases, physical inventory, valuations, or partner connections are active in this prototype.</p>';
-        preview.querySelectorAll("[data-home-view]").forEach((item) => item.onclick = () => document.querySelector('[data-view="'+item.dataset.homeView+'"]').click());
-      } else {
-        preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>'+title+'</h1><p>'+description+'</p><button class="back-packs">Explore Slab Packs</button>';
-      }
+      preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>'+title+'</h1><p>'+description+'</p><button class="back-packs">Explore Slab Packs</button>';
     }
-    preview.querySelector(".back-packs").onclick = () => document.querySelector('[data-view="packs"]').click();
+    preview.querySelectorAll(".back-packs").forEach((button) => button.onclick = () => document.querySelector('[data-view="packs"]').click());
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 });
@@ -55,6 +59,89 @@ const cardArt = {
 };
 const embers = '<path d="M30 490q10-75 45-118-5 50 20 65-2-50 40-94-8 66 22 90 18-45 48-68-9 55 12 72 26-58 57-82-9 65 17 81 12-55 40-76-4 62 29 79 24-43 50-58-14 47 25 72 19-46 47-64-4 68 28 101z" fill="#ff631e" opacity=".86"/><path d="M45 490q31-83 64-109-4 45 27 63 20-52 47-68 2 61 28 74 29-68 61-82-12 69 41 87 20-39 49-52-3 49 27 87z" fill="#ffd44f"/><g fill="#fff3a0"><circle cx="52" cy="315" r="5"/><circle cx="302" cy="278" r="4"/><circle cx="80" cy="365" r="3"/><circle cx="270" cy="344" r="6"/></g>';
 const artUri = (color) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardArt[color].replace('</svg>', embers + '</svg>'));
+const formatDemoCredits = (amount) => Math.round(amount).toLocaleString() + " demo credits";
+const formatActivityDate = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Local demo activity" : date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+};
+function renderDashboard(target) {
+  target.className = "dashboard-view";
+  const activity = demoState.transactions.map((item) =>
+    '<li><span><strong>' + item.label + '</strong><small>' + item.detail + ' · ' + formatActivityDate(item.createdAt) + '</small></span><b class="delta">' + (item.delta ? (item.delta > 0 ? "+" : "−") + Math.abs(item.delta) + " demo credits" : "—") + '</b></li>'
+  ).join("") || '<li class="empty-copy">No demo activity yet. Open a sample pack to begin.</li>';
+  const collection = demoState.vault.slice(0, 3).map((card) =>
+    '<article class="mini-collectible"><img src="' + artUri(card.color) + '" alt="Original ' + card.color + ' demo card artwork"><strong>' + card.color.toUpperCase() + ' SAMPLE</strong><small>Demo Vault</small></article>'
+  ).join("") || '<p class="empty-copy">Your local demo Vault is empty. Save a sample pull after opening it.</p>';
+  target.innerHTML = '<div class="dashboard-head"><div><p class="eyebrow">SLAB PACKS · LOCAL DEMO DASHBOARD</p><h1>Welcome to your <span>vault</span></h1><p class="dashboard-lead">Explore the pack opener, collect sample cards, and try the connected demo areas.</p></div><button class="gold-cta" data-destination="packs">Open demo packs</button></div>' +
+    '<p class="local-disclosure"><strong>DEMO DATA · THIS BROWSER ONLY</strong> Credits and activity are simulated and stored in this browser. They have no cash value and are not shared with the operator.</p>' +
+    '<section class="metric-grid" aria-label="Demo account summary"><article><small>DEMO BALANCE · NO CASH VALUE</small><strong>' + formatDemoCredits(demoState.demoCredits) + '</strong><span>Sample credits for testing buttons</span></article><article><small>CARDS IN DEMO VAULT</small><strong>' + demoState.vault.length + '</strong><span>Local sample collection</span></article><article><small>SLAB STACK</small><strong>' + demoState.stack.length + ' / 5</strong><span>Illustrative bundled-card preview</span></article><article><small>LOCAL DEMO EVENTS</small><strong>' + demoState.transactions.length + '</strong><span>Stored only in this browser</span></article></section>' +
+    '<div class="dashboard-columns"><section class="dashboard-panel featured-panel"><div class="panel-heading"><div><p class="eyebrow">THE MAIN EVENT</p><h2>Choose a sealed demo pack</h2></div><span class="demo-tag">NO PAYMENT</span></div><div class="dashboard-packs">' + colors.map((color, index) => '<button class="dashboard-pack" data-pack-index="' + index + '"><img src="assets/' + color + '.webp" alt="' + color + ' demo wrapper"><span>' + color.toUpperCase() + ' FOIL</span><small>' + formatDemoCredits(demoStore.PACK_COST) + ' · simulated</small></button>').join("") + '</div><p class="panel-note">A demo pack click records a simulated credit change only. No checkout, cash, or physical cards.</p></section><section class="dashboard-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR LOCAL COLLECTION</p><h2>Recent sample pulls</h2></div><button class="quiet-cta" data-destination="vault">Manage Vault</button></div><div class="mini-collection">' + collection + '</div><button class="quiet-cta" data-destination="stack">View five-slot Stack</button></section></div>' +
+    '<div class="dashboard-columns lower-columns"><section class="dashboard-panel"><div class="panel-heading"><div><p class="eyebrow">SIMULATED LEDGER</p><h2>Transaction history</h2></div><span class="demo-tag">LOCAL ONLY</span></div><ul class="activity-list">' + activity + '</ul><p class="panel-note">Entries are local demo records. They are not payment receipts or operator-visible account activity.</p></section><section class="dashboard-panel account-panel"><p class="eyebrow">SAFE DEMO CONTROLS</p><h2>Reset this browser</h2><p>Clear this browser’s sample credits, Vault, Stack, and demo transactions, then start with a clean sample balance.</p><button class="reset-demo" data-reset-demo>Reset local demo state</button></section></div>';
+  target.querySelectorAll("[data-destination]").forEach((button) => button.addEventListener("click", () => {
+    const destination = button.dataset.destination;
+    document.querySelector('[data-view="' + destination + '"]').click();
+  }));
+  target.querySelectorAll("[data-pack-index]").forEach((button) => button.addEventListener("click", () => {
+    const destination = document.querySelector('[data-view="packs"]');
+    destination.click();
+    choose(Number(button.dataset.packIndex));
+  }));
+  target.querySelector("[data-reset-demo]").onclick = resetLocalDemo;
+}
+function renderStack(target) {
+  target.className = "stack-view";
+  target.innerHTML = '<div class="destination-head"><div><p class="eyebrow">DEMO ONLY · LOCAL BROWSER STATE</p><h1>SLAB <span>STACK</span></h1><p>Five numbered spaces for sample slabs. No shipment is created or requested.</p></div><button class="gold-cta" data-destination="packs">Open demo packs</button></div><p class="local-disclosure"><strong>LOCAL DEMO</strong> This Stack is stored only in this browser and is not shared with the operator.</p><div class="stack-slots">' + Array.from({ length: demoStore.STACK_LIMIT }, (_, index) => {
+    const card = demoState.stack[index];
+    return '<article class="stack-slot"><b>' + String(index + 1).padStart(2, "0") + '</b>' + (card ? '<img src="' + artUri(card.color) + '" alt="Original ' + card.color + ' demo card art"><span>' + card.color.toUpperCase() + ' · DEMO</span><button data-remove-stack="' + card.id + '">Remove sample</button>' : '<span class="empty-slot">EMPTY SLOT</span>') + '</article>';
+  }).join("") + '</div><p class="panel-note">Demo Stack items are local samples. This prototype does not request shipping.</p>';
+  target.querySelectorAll("[data-destination]").forEach((button) => button.onclick = () => document.querySelector('[data-view="' + button.dataset.destination + '"]').click());
+  target.querySelectorAll("[data-remove-stack]").forEach((button) => button.onclick = () => {
+    demoStore.removeFromStack(demoState, button.dataset.removeStack);
+    persistDemoState();
+    updateStackStrip();
+    renderStack(target);
+  });
+}
+function renderVault(target, query = "") {
+  target.className = "vault-view";
+  const cards = demoState.vault.filter((card) => card.color.includes(query.trim().toLowerCase()));
+  target.innerHTML = '<div class="destination-head"><div><p class="eyebrow">MY VAULT · DEMO COLLECTION</p><h1>Sample <span>Vault</span></h1><p>Manage the demo pulls saved in this browser.</p></div><button class="gold-cta" data-destination="packs">Open demo packs</button></div><p class="local-disclosure"><strong>DEMO ONLY · NO OWNERSHIP CLAIMS</strong> Sample cards are not physical inventory. This browser’s demo data is not shared with the operator and resets when you choose.</p><div class="vault-toolbar"><label>Find a sample card <input id="vault-search" type="search" placeholder="Filter by color" value="' + query.replace(/[&<>"']/g, "") + '"></label><span>' + demoState.vault.length + ' local demo samples</span></div><div class="vault-grid">' + (cards.map((card) => '<article class="vault-card"><img src="' + artUri(card.color) + '" alt="Original ' + card.color + ' demo card artwork"><div><p class="eyebrow">SAMPLE PULL · DEMO</p><h2>' + card.color.toUpperCase() + ' SERIES</h2><p>Illustrative card · no verified valuation</p><div class="vault-card-actions"><button data-stack-card="' + card.id + '">Add to Stack</button><button class="sellback-button" data-sell-card="' + card.id + '">Simulate sell-back</button></div></div></article>').join("") || '<p class="empty-copy">No sample cards match. Open a demo pack and save its pull to add one here.</p>') + '</div>';
+  target.querySelectorAll("[data-destination]").forEach((button) => button.onclick = () => document.querySelector('[data-view="' + button.dataset.destination + '"]').click());
+  target.querySelector("#vault-search").addEventListener("input", (event) => {
+    const query = event.currentTarget.value;
+    const caret = event.currentTarget.selectionStart;
+    renderVault(target, query);
+    const search = target.querySelector("#vault-search");
+    search.focus();
+    search.setSelectionRange(caret, caret);
+  });
+  target.querySelectorAll("[data-stack-card]").forEach((button) => button.onclick = () => {
+    const card = demoState.vault.find((item) => item.id === button.dataset.stackCard);
+    const result = demoStore.addToStack(demoState, card);
+    persistDemoState();
+    updateStackStrip();
+    renderVault(target, query);
+    showToast(target, result.message);
+  });
+  target.querySelectorAll("[data-sell-card]").forEach((button) => button.onclick = () => {
+    const result = demoStore.sellBackDemo(demoState, button.dataset.sellCard);
+    persistDemoState();
+    renderVault(target, query);
+    showToast(target, result.message);
+  });
+}
+function showToast(target, message) {
+  const note = document.createElement("p");
+  note.className = "local-disclosure action-feedback";
+  note.setAttribute("role", "status");
+  note.textContent = message;
+  target.prepend(note);
+}
+function resetLocalDemo() {
+  if (!window.confirm("Reset this browser’s Slab Packs demo credits, collection, Stack, and activity?")) return;
+  demoState = demoStore.reset(demoStorage);
+  document.querySelector('[data-view="home"]').click();
+}
 const packs = colors.map((color, index) => {
   const button = document.createElement("button");
   button.innerHTML =
@@ -90,10 +177,17 @@ function choose(index) {
   });
   document.documentElement.style.setProperty("--glow", glows[current]);
   $("output").textContent =
-    "Selected demo pack " + (current + 1) + " of 3 · " + colors[current] + " foil. Buy demo pack to continue.";
+    "Selected demo pack " + (current + 1) + " of 3 · " + colors[current] + " foil. " + demoStore.PACK_COST + " demo credits · no cash value.";
+  $("#open").textContent = "Buy demo pack";
 }
 function openPack() {
   if (revealed || $("#reveal-panel").hidden === false) return;
+  const purchase = demoStore.buyDemoPack(demoState, colors[current]);
+  if (!purchase.ok) {
+    $("output").textContent = purchase.message;
+    return;
+  }
+  persistDemoState();
   // The sample result is fixed here, before any wrapper or card animation.
   lockedPull = { color: colors[current], serial: current + 1 };
   selectedCard = null;
@@ -114,7 +208,7 @@ function openPack() {
   $("#skip-reveal").hidden = true;
   $("#quick-open").hidden = false;
   $("#opening-instructions").textContent = "Click or slice the wrapper to see the unopened cards";
-  $("#demo-status").textContent = "Demo pack selected · sample pull locked · no payment or real pack purchase";
+  $("#demo-status").textContent = purchase.message + " Cost: " + demoStore.PACK_COST + " local demo credits. Sample pull locked.";
   $("#opening-stage").scrollIntoView({ block: "center" });
 }
 function slicePack(angle = -48) {
@@ -162,8 +256,19 @@ document.querySelectorAll(".sealed-card").forEach((card) => card.addEventListene
 $("#open-selected").onclick = showPull;
 function showPull(){if(!lockedPull||revealed||selectedCard===null)return;revealed=true;$("#opening-stage").hidden=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#tear-path").setAttribute('points','');$("#tear-glow").setAttribute('points','');$("#tear-overlay").classList.remove('complete');$("#slab-result").hidden=false;$("#slab-result").innerHTML='<div class="graded-slab" tabindex="0"><div class="grade-label">SLAB PACKS · DEMO SAMPLE<br><strong>GRADE 10</strong></div><img class="sample-card-art" alt="Original '+lockedPull.color+' demo collectible card art" src="'+artUri(lockedPull.color)+'"><div class="slab-card-title">'+lockedPull.color.toUpperCase()+' SERIES · SAMPLE PULL</div></div>';$("#demo-actions").hidden=false;$("#demo-status").textContent='Locked demo pull · '+lockedPull.color+' · simulated result';$("#open").disabled=false;$("#slab-result").scrollIntoView({block:"center"});}
 $("#skip-reveal").onclick=showPull;
-$("#stack-add").onclick=()=>{if(stack.length>=5)return $("#demo-status").textContent='Slab Stack demo is full (5/5)';stack.push(lockedPull);$(".slots").textContent=Array.from({length:5},(_,i)=>i<stack.length?'▣':'□').join(' ');$("#demo-status").textContent='Added to Slab Stack demo ('+stack.length+'/5)';};
-$("#vault-add").onclick=()=>$("#demo-status").textContent='Saved to demo vault for this session';
+function currentPull() { return lockedPull && { color: lockedPull.color, serial: lockedPull.serial }; }
+function updateStackStrip() {
+  $(".slots").textContent = Array.from({ length: demoStore.STACK_LIMIT }, (_, index) => index < demoState.stack.length ? "▣" : "□").join(" ");
+}
+$("#stack-add").onclick=()=>{const result=demoStore.addToStack(demoState,currentPull());if(result.ok)persistDemoState();updateStackStrip();$("#demo-status").textContent=result.message;};
+$("#vault-add").onclick=()=>{const result=demoStore.addToVault(demoState,currentPull());if(result.ok)persistDemoState();$("#demo-status").textContent=result.message;};
+$("#sellback-add").onclick=()=>{
+  const saved=demoStore.addToVault(demoState,currentPull());
+  if(!saved.ok){$("#demo-status").textContent=saved.message;return;}
+  const sale=demoStore.sellBackDemo(demoState,saved.card.id);
+  if(sale.ok)persistDemoState();
+  $("#demo-status").textContent=sale.message+" Added "+demoStore.SELLBACK_CREDITS+" non-redeemable demo credits.";
+};
 $("#replay").onclick=()=>{$("#reveal-panel").hidden=true;$("#opening-stage").hidden=false;$("#opening-stage").classList.remove('wrapper-sliced');$("#quick-open").hidden=false;$("#unopened-cards").hidden=true;document.querySelectorAll(".sealed-card").forEach((card)=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});$("#open-selected").hidden=true;$("#slab-wheel").hidden=true;$("#skip-reveal").hidden=true;$("#slab-result").hidden=true;$("#demo-actions").hidden=true;$("#open").disabled=false;revealed=false;lockedPull=null;selectedCard=null;$("main").classList.remove('opening-flow','torn');$("#tear-overlay").classList.remove('complete');$("#tear-path").setAttribute('points','');$("#tear-glow").setAttribute('points','');choose(current);};
 $("#slab-result").addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-14+'deg');e.currentTarget.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*14+'deg');});
 function beginTear(event) {
@@ -259,3 +364,5 @@ $("section").ontouchend = (e) => {
   if (Math.abs(delta) > 45) choose(current + Math.sign(delta));
 };
 choose(0);
+updateStackStrip();
+document.querySelector('[data-view="home"]').click();

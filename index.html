@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Slab Packs | Pack opening demo</title>
+    <title>Slab Packs | Local demo dashboard</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -20,7 +20,7 @@
       <button id="help"><b>?</b> How it works</button>
     </header>
     <nav class="destinations" aria-label="Main destinations">
-      <button data-view="home">Home</button><button data-view="packs" aria-current="page">Slab Packs</button><button data-view="labs">Slab Labs</button><button data-view="stack">Slab Stack</button><button data-view="grab">Slab Grab</button><button data-view="vault">My Vault</button>
+      <button data-view="home" aria-current="page">Home</button><button data-view="packs">Slab Packs</button><button data-view="labs">Slab Labs</button><button data-view="stack">Slab Stack</button><button data-view="grab">Slab Grab</button><button data-view="vault">My Vault</button>
     </nav>
     <div id="preview-view" hidden></div>
     <main>
@@ -59,6 +59,7 @@
         <nav id="demo-actions" hidden aria-label="Demo actions">
           <button id="stack-add">Add to Slab Stack demo</button>
           <button id="vault-add">Save to demo vault</button>
+          <button id="sellback-add">Simulate sell-back</button>
           <button id="replay">Replay demo</button>
         </nav>
         <p id="demo-status" aria-live="polite">Demo pull preview</p>
@@ -72,6 +73,7 @@
       </p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
+    <script src="store.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
