@@ -16,6 +16,7 @@ let canceledPointer = false;
 const stack = [];
 const entrances = ["spiral", "tumble", "swoop", "meteor"];
 const previews = {
+  home: ["HOME", "Slab Packs · interactive demo", "Rip. Collect. Explore. Choose a demo pack to open, then try the connected Slab Stack and product previews. All pulls and actions are simulated."],
   labs: ["SLAB LABS", "Product preview", "A future space for pack battles and direct collector trades. These concepts are not active in this demo."],
   grab: ["SLAB GRAB", "Giveaway concept preview", "A future destination for giveaway visibility. No live giveaway or entry is available here."],
   vault: ["MY VAULT", "Session demo vault", "Save a revealed sample using the demo vault action. Nothing is an account asset and this preview resets when the page reloads."],
@@ -26,7 +27,7 @@ document.querySelectorAll(".destinations button").forEach((button) => {
     document.querySelectorAll(".destinations button").forEach((item) => item.removeAttribute("aria-current"));
     button.setAttribute("aria-current", "page");
     const preview = $("#preview-view");
-    const isPreview = ["labs", "grab", "vault", "stack"].includes(view);
+    const isPreview = view !== "packs";
     $("main").hidden = isPreview;
     preview.hidden = !isPreview;
     if (!isPreview) { preview.replaceChildren(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -36,7 +37,12 @@ document.querySelectorAll(".destinations button").forEach((button) => {
       for (let i = 0; i < 5; i++) { const slot = document.createElement("article"); slot.className = "stack-slot"; slot.innerHTML = '<b>0'+(i+1)+'</b><span>'+(stack[i] ? stack[i].color.toUpperCase()+" · DEMO" : "EMPTY SLOT")+'</span>'; slots.append(slot); }
     } else {
       const [title, eyebrow, description] = previews[view];
-      preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>'+title+'</h1><p>'+description+'</p><button class="back-packs">Explore Slab Packs</button>';
+      if (view === "home") {
+        preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>THE NEXT <span>RIP</span></h1><p>'+description+'</p><div class="home-actions"><button class="back-packs">Open a demo pack <span>↗</span></button><button data-home-view="stack">View Slab Stack</button><button data-home-view="labs">Explore Slab Labs</button><button data-home-view="grab">See Slab Grab</button></div><p class="demo-disclosure">No purchases, physical inventory, valuations, or partner connections are active in this prototype.</p>';
+        preview.querySelectorAll("[data-home-view]").forEach((item) => item.onclick = () => document.querySelector('[data-view="'+item.dataset.homeView+'"]').click());
+      } else {
+        preview.innerHTML = '<p class="eyebrow">'+eyebrow.toUpperCase()+'</p><h1>'+title+'</h1><p>'+description+'</p><button class="back-packs">Explore Slab Packs</button>';
+      }
     }
     preview.querySelector(".back-packs").onclick = () => document.querySelector('[data-view="packs"]').click();
     window.scrollTo({ top: 0, behavior: "smooth" });
