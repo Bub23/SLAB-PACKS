@@ -32,12 +32,27 @@
         <button id="next" aria-label="Next pack">›</button>
       </section>
       <div id="dots" aria-hidden="true"></div>
-      <button id="open">Open pack <i aria-hidden="true"></i></button>
+      <button id="open">Buy demo pack <i aria-hidden="true"></i></button>
       <button id="sound" aria-pressed="false">Sound off</button>
       <aside><h2>SLAB STACK <small>DEMO PREVIEW · UP TO FIVE SLABS</small></h2><div class="slots">□ □ □ □ □</div></aside>
       <output></output>
       <div id="reveal-panel" hidden>
-        <div id="opening-stage"><p class="eyebrow">SEALED DEMO PACK · SAMPLE PULL LOCKED</p><div id="opening-pack" class="opening-pack"><img id="opening-wrapper" alt="Selected sealed demo wrapper"><div id="opening-card-back" class="opening-card-back" role="img" aria-label="Back of locked demo card"><span>SP</span><b>SLAB PACKS</b><small>DEMO SAMPLE · CARD BACK</small></div></div><p id="opening-instructions">Drag across the wrapper to slice it open</p><button id="quick-open">Tap to slice pack</button><button id="flip-card" disabled hidden>Flip demo card</button></div>
+        <div id="opening-stage">
+          <p class="eyebrow">DEMO PACK · NO PAYMENT</p>
+          <div id="opening-pack" class="opening-pack"><img id="opening-wrapper" alt="Selected sealed demo wrapper"></div>
+          <p id="opening-instructions">Open the sealed wrapper to see the unopened cards</p>
+          <button id="quick-open">Open wrapper</button>
+          <div id="unopened-cards" hidden>
+            <p class="eyebrow">CHOOSE ONE SEALED SAMPLE CARD</p>
+            <p class="card-disclosure">Illustrative demo cards · the sample pull is already locked</p>
+            <div class="sealed-card-fan" role="group" aria-label="Unopened demo cards">
+              <button class="sealed-card" type="button" data-card="0" aria-pressed="false" aria-label="Select sealed demo card one"><span class="sealed-card-inner"><span class="sealed-card-face sealed-card-back"><b>SP</b><strong>SLAB PACKS</strong><small>SEALED · DEMO</small></span><span class="sealed-card-face sealed-card-front"><b>SELECTED</b><strong>DEMO SAMPLE</strong><small>READY TO OPEN</small></span></span></button>
+              <button class="sealed-card" type="button" data-card="1" aria-pressed="false" aria-label="Select sealed demo card two"><span class="sealed-card-inner"><span class="sealed-card-face sealed-card-back"><b>SP</b><strong>SLAB PACKS</strong><small>SEALED · DEMO</small></span><span class="sealed-card-face sealed-card-front"><b>SELECTED</b><strong>DEMO SAMPLE</strong><small>READY TO OPEN</small></span></span></button>
+              <button class="sealed-card" type="button" data-card="2" aria-pressed="false" aria-label="Select sealed demo card three"><span class="sealed-card-inner"><span class="sealed-card-face sealed-card-back"><b>SP</b><strong>SLAB PACKS</strong><small>SEALED · DEMO</small></span><span class="sealed-card-face sealed-card-front"><b>SELECTED</b><strong>DEMO SAMPLE</strong><small>READY TO OPEN</small></span></span></button>
+            </div>
+            <button id="open-selected" hidden>Open selected card</button>
+          </div>
+        </div>
         <button id="skip-reveal" hidden>Skip reveal</button>
         <div id="slab-wheel" aria-label="Demo card reveal"></div>
         <div id="slab-result" hidden></div>
@@ -51,10 +66,7 @@
     </main>
     <dialog>
       <h2>How it works</h2>
-      <p>
-        Pick a wrapper with the arrows or swipe. Open the pack to reveal a
-        matching piece of Slab Packs artwork.
-      </p>
+      <p>Select a demo wrapper, choose “Buy demo pack” (no payment), then click or slice the sealed pack. Choose one of the three face-down demo cards and press “Open selected card” to reveal the locked sample.</p>
       <p>
         This demo uses sample art. No purchase or physical cards are involved.
       </p>
